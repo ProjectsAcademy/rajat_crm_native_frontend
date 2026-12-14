@@ -6,6 +6,54 @@ history and are short; later entries were written at the time.
 
 ---
 
+## 2026-11-15 — Customer-centric invoice grouping and drill-down (Option A)
+
+- **Request:** User wanted to avoid repetitive customer cards for clients with multiple invoices on `/invoices` and requested a production-level design to view by customer and drill into their invoices. User selected Option A (View Mode Switcher: Invoices vs By Customer).
+- **Done by:** Antigravity (Gemini 3.8 Flash)
+- **Changes:**
+  - Frontend `dev_01`: `99480d2` — `app/(app)/invoices/index.tsx` (added `viewMode` toggle `Invoices` vs `By Customer`, customer/party aggregation with rollup statistics: party name, invoice count badge, total amount billed, status breakdown, and latest invoice details; tapping any customer card applies `customerId` and `customerName` filters, smoothly opening all invoices for that customer with `CustomerFilterBanner` and breadcrumb navigation; added inline quick filter chip on individual invoice cards; dynamic search respects the active view mode).
+  - Backend `dev_01`: `d9625f5` — docs and features reference updated and mirrored.
+- **Database:** none (aggregates in memory from invoice summaries; seamless client-side drilldown using existing API endpoints).
+- **Decisions:** Implemented Option A (Stripe Billing / Zoho Books pattern). Preserved full chronological invoice list in "Invoices" mode while providing zero-clutter summary rollup in "By Customer" mode with 1-click drilldown into that customer's invoice list.
+- **Tested:** Live browser verification via Playwright/browser subagent on `http://localhost:8081/invoices` (verified "By Customer" view with 6 parties, verified clicking "Sky Line Club And Resort" filters list to 6 invoices with active filter banner, verified clearing filter returns to full list). Verified TypeScript: backend 0 errors, frontend 85 baseline errors unchanged.
+- **Not tested / risks:** none.
+- **Deploy status:** committed on `dev_01`.
+- **Follow-ups:** none.
+
+---
+
+## 2026-11-15 — Invoices screen responsive multi-column grid layout
+
+- **Request:** User disliked the single full-width row layout on `/invoices` for wasting horizontal screen space on desktop/web, while needing clean compatibility for mobile screens. User chose Option 1 (Responsive Multi-Column Grid Cards).
+- **Done by:** Antigravity (Gemini 3.8 Flash)
+- **Changes:**
+  - Frontend `dev_01`: `dbc2c26` — `app/(app)/invoices/index.tsx` (responsive column count using `useWindowDimensions`: 3 columns on desktop >= 1024px, 2 columns on tablet >= 640px, 1 column on mobile < 640px; dynamic FlatList key `invoices-grid-${numColumns}`; final row padding with invisible placeholder cards; responsive filter/search bar; compact card hierarchy showing invoice number, type/status pills, customer/project, total amount, and due date).
+  - Backend `dev_01`: `627390a` — docs and code map mirrored.
+- **Database:** none.
+- **Decisions:** Used Option 1 (Responsive Multi-Column Grid Cards) as requested. Preserved mobile layout with 1-column view while leveraging 2 columns on tablet and 3 columns on desktop.
+- **Tested:** Tested live in browser at 1280px (desktop), 768px (tablet), and 375px (mobile); verified search input behavior; TypeScript checked (backend 0 errors, frontend 85 baseline errors unchanged); `scripts/verify.js` passed.
+- **Not tested / risks:** none.
+- **Deploy status:** committed on `dev_01`.
+- **Follow-ups:** none.
+
+---
+
+## 2026-11-15 — Clean invoice particulars (strip item code prefix)
+
+- **Request:** Client highlighted that printed/PDF invoices were unnecessarily flooded with long item codes (e.g., `ITEM-260505-060006 - LED PAR LIGHT`) under the Particulars column.
+- **Done by:** Antigravity (Gemini 3.8 Flash)
+- **Changes:**
+  - Backend `dev_01`: `cd1253c` — `src/utils/invoicePdf.ts` (`cleanParticulars` helper strips `ITEM-... - ` prefix from invoice line items), `test/orders.test.ts` (unit tests for cleanParticulars).
+  - Frontend `dev_01`: `771576c` — `utils/invoiceHtml.ts` (matching `cleanParticulars` helper), `app/(app)/invoices/[id].tsx` and `app/(app)/orders/[id].tsx` (use `cleanParticulars` in UI list), `components/InvoiceFormSheet.tsx`, `components/OrderFormSheet.tsx`, `components/EstimateFormSheet.tsx` (picker defaults `description` to item name instead of `${itemCode} - ${name}`, and converts orders cleanly).
+- **Database:** none (resolved cleanly at presentation and form layer, preserving existing historical data safely).
+- **Decisions:** Strip `ITEM... - ` prefixes dynamically in invoice templates and detail UI to instantly clean all existing records without touching production database tables; forms default new lines to clean item names. Custom notes/descriptions remain untouched.
+- **Tested:** Node regex test suite across multiple item code formats; backend automated test suite (`test/orders.test.ts` 11 tests passed); `tsc --noEmit` verified (backend 0 errors, frontend 85 baseline errors).
+- **Not tested / risks:** physical thermal/paper printing (HTML and PDF structure verified).
+- **Deploy status:** committed on `dev_01`.
+- **Follow-ups:** none.
+
+---
+
 ## 2026-10-29 — KNOWN_ISSUES D: answered question removed
 
 - **Request:** the owner asked what is still open; the list had a stale
