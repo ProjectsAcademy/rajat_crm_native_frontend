@@ -274,7 +274,7 @@ export interface OrderPaymentInput {
 }
 
 export const ordersApi = {
-  list: (params?: { search?: string; status?: string; paymentStatus?: string; customerId?: number; page?: number; limit?: number }) =>
+  list: (params?: { search?: string; status?: string; paymentStatus?: string; customerId?: number; sort?: 'orderDate'; page?: number; limit?: number }) =>
     api.get<OrderListResponse>('/api/orders', { params }),
   detail:     (id: number) => api.get<OrderDetailResponse>(`/api/orders/${id}`),
   create:     (data: OrderCreateInput) => api.post<{ order: OrderSummary }>('/api/orders', data),

@@ -23,9 +23,11 @@ module, update its section here in the same task.
   2026-10-27 at the client's request — before that a wrong payment could only
   be edited, never removed). The customer ledger follows automatically
   because it is computed from the payment rows.
-- List: 20 orders per page with Prev / Next (newest first; ties on
-  `createdAt` ordered by id). Search and the customer filter run on the
-  server over all orders and always restart at page 1.
+- List: 20 orders per page with Prev / Next, sorted by `orderDate` newest
+  first (`sort=orderDate`), with same-date ties ordered by `createdAt` desc
+  then `id` desc (pickers in other forms omit `sort` and keep `createdAt` desc,
+  `id` desc). Search and the customer filter run on the server over all orders
+  and always restart at page 1.
 - Payments created by a ledger **receipt** (`receipt_id` set) are locked: the
   order screen shows them with a lock icon and "Part of receipt RCT-...", and
   the API refuses to edit or delete them (delete the receipt in the customer

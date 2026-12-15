@@ -67,6 +67,7 @@ export default function OrdersScreen() {
       const { data } = await ordersApi.list({
         search: query || undefined,
         customerId: customerId ? parseInt(customerId) : undefined,
+        sort: 'orderDate',
         page,
         limit: PAGE_SIZE,
       });
