@@ -159,15 +159,15 @@ frontend files · 5 Data models · 6 Backend helpers · 7 Loose ends
 | Endpoint | Line | Permission | Tables | Calls | App function → used by |
 |---|---|---|---|---|---|
 | GET / | 26 | orders.view (read also by invoices.create, invoices.edit, estimates.create, estimates.edit) | Order | — | ordersApi.list (api.ts:277) ← app/(app)/orders/index.tsx, components/EstimateFormSheet.tsx, components/InvoiceFormSheet.tsx |
-| GET /:id | 54 | orders.view (read also by invoices.create, invoices.edit, estimates.create, estimates.edit) · in handler: orders.fields.vendor-cost | Order | holds | ordersApi.detail (api.ts:279) ← app/(app)/orders/[id].tsx, components/EstimateFormSheet.tsx, components/InvoiceFormSheet.tsx |
-| POST / | 179 | orders.create · in handler: invoices.create, orders.vendor-work, orders.fields.vendor-cost | GstRecord (w), Invoice (w), Order (w) | ensure, calcItemTotals, nextOrderNo, nextInvoiceNoTx, calcInvoiceTotals, readVendorWorks | ordersApi.create (api.ts:280) ← components/OrderFormSheet.tsx |
-| PUT /:id | 287 | orders.edit · in handler: orders.edit, orders.status, orders.vendor-work, orders.fields.vendor-cost | Order (w), OrderItem (w), OrderVendorWork (w), OrderPayment | factsOf, ensure, calcItemTotals, readVendorWorks | ordersApi.update (api.ts:281) ← components/OrderFormSheet.tsx |
-| DELETE /:id | 375 | orders.delete · in handler: orders.delete | Order (w), OrderItem (w), OrderMedia (w), OrderPayment (w) | deleteFromMinio, factsOf, ensure | ordersApi.remove (api.ts:282) ← app/(app)/orders/[id].tsx |
-| POST /:id/payments | 406 | orders.payments.add · in handler: orders.payments.add | OrderPayment (w), Order | recalcOrderPaid, ensure | ordersApi.addPayment (api.ts:283) ← components/PaymentFormSheet.tsx |
-| POST /:id/send-whatsapp | 436 | orders.whatsapp | — | sendError, sendOrderConfirmation | ordersApi.sendWhatsapp (api.ts:287) ← app/(app)/orders/[id].tsx |
-| POST /:id/payments/:paymentId/send-whatsapp | 447 | orders.payments.whatsapp | — | sendError, sendPaymentReceivedForPayment | ordersApi.sendPaymentWhatsapp (api.ts:289) ← app/(app)/orders/[id].tsx |
-| PUT /:id/payments/:paymentId | 459 | orders.payments.edit · in handler: orders.payments.edit | OrderPayment (w) | recalcOrderPaid, factsOf, ensure | ordersApi.updatePayment (api.ts:284) ← components/PaymentFormSheet.tsx |
-| DELETE /:id/payments/:paymentId | 499 | orders.payments.delete · in handler: orders.payments.delete | OrderPayment (w) | recalcOrderPaid, factsOf, ensure | ordersApi.removePayment (api.ts:285) ← components/PaymentFormSheet.tsx |
+| GET /:id | 61 | orders.view (read also by invoices.create, invoices.edit, estimates.create, estimates.edit) · in handler: orders.fields.vendor-cost | Order | holds | ordersApi.detail (api.ts:279) ← app/(app)/orders/[id].tsx, components/EstimateFormSheet.tsx, components/InvoiceFormSheet.tsx |
+| POST / | 186 | orders.create · in handler: invoices.create, orders.vendor-work, orders.fields.vendor-cost | GstRecord (w), Invoice (w), Order (w) | ensure, calcItemTotals, nextOrderNo, nextInvoiceNoTx, calcInvoiceTotals, readVendorWorks | ordersApi.create (api.ts:280) ← components/OrderFormSheet.tsx |
+| PUT /:id | 294 | orders.edit · in handler: orders.edit, orders.status, orders.vendor-work, orders.fields.vendor-cost | Order (w), OrderItem (w), OrderVendorWork (w), OrderPayment | factsOf, ensure, calcItemTotals, readVendorWorks | ordersApi.update (api.ts:281) ← components/OrderFormSheet.tsx |
+| DELETE /:id | 382 | orders.delete · in handler: orders.delete | Order (w), OrderItem (w), OrderMedia (w), OrderPayment (w) | deleteFromMinio, factsOf, ensure | ordersApi.remove (api.ts:282) ← app/(app)/orders/[id].tsx |
+| POST /:id/payments | 413 | orders.payments.add · in handler: orders.payments.add | OrderPayment (w), Order | recalcOrderPaid, ensure | ordersApi.addPayment (api.ts:283) ← components/PaymentFormSheet.tsx |
+| POST /:id/send-whatsapp | 443 | orders.whatsapp | — | sendError, sendOrderConfirmation | ordersApi.sendWhatsapp (api.ts:287) ← app/(app)/orders/[id].tsx |
+| POST /:id/payments/:paymentId/send-whatsapp | 454 | orders.payments.whatsapp | — | sendError, sendPaymentReceivedForPayment | ordersApi.sendPaymentWhatsapp (api.ts:289) ← app/(app)/orders/[id].tsx |
+| PUT /:id/payments/:paymentId | 466 | orders.payments.edit · in handler: orders.payments.edit | OrderPayment (w) | recalcOrderPaid, factsOf, ensure | ordersApi.updatePayment (api.ts:284) ← components/PaymentFormSheet.tsx |
+| DELETE /:id/payments/:paymentId | 506 | orders.payments.delete · in handler: orders.payments.delete | OrderPayment (w) | recalcOrderPaid, factsOf, ensure | ordersApi.removePayment (api.ts:285) ← components/PaymentFormSheet.tsx |
 
 ### invoices — `/api/invoices` — src/routes/invoices.ts
 
@@ -602,11 +602,11 @@ Exported from `src/lib`, `src/utils`, `src/middleware`, plus functions local to 
 | getEntityFolderName | src/routes/media.ts:50 | Inventory, Invoice, Order, Tender | — | routes/media.ts |
 | compressImage | src/routes/media.ts:72 | — | — | routes/media.ts |
 | requireEntityPermission | src/routes/media.ts:91 | — | — | not called |
-| calcItemTotals | src/routes/orders.ts:75 | — | — | routes/orders.ts |
-| nextOrderNo | src/routes/orders.ts:110 | Order | — | routes/orders.ts |
-| nextInvoiceNoTx | src/routes/orders.ts:121 | Invoice | — | routes/orders.ts |
-| calcInvoiceTotals | src/routes/orders.ts:137 | — | — | routes/orders.ts |
-| readVendorWorks | src/routes/orders.ts:160 | Vendor | — | routes/orders.ts |
+| calcItemTotals | src/routes/orders.ts:82 | — | — | routes/orders.ts |
+| nextOrderNo | src/routes/orders.ts:117 | Order | — | routes/orders.ts |
+| nextInvoiceNoTx | src/routes/orders.ts:128 | Invoice | — | routes/orders.ts |
+| calcInvoiceTotals | src/routes/orders.ts:144 | — | — | routes/orders.ts |
+| readVendorWorks | src/routes/orders.ts:167 | Vendor | — | routes/orders.ts |
 | parseDateField | src/routes/projects.ts:18 | — | — | routes/projects.ts |
 | calcTotals | src/routes/purchases.ts:16 | — | — | routes/purchases.ts |
 | derivePaymentStatus | src/routes/purchases.ts:25 | — | — | routes/purchases.ts |

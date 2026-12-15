@@ -6,6 +6,23 @@ history and are short; later entries were written at the time.
 
 ---
 
+## 2026-12-15 — Orders screen sorted by displayed order date
+
+- **Request:** Orders on `Home > Finance > Orders` jumped around by date (both in search results and in the full list) because backdated orders were sorted by `createdAt` rather than the displayed `orderDate`. Sort newest first by `orderDate`, breaking ties by `createdAt` desc then `id` desc before pagination, without changing other screens/pickers that share `GET /api/orders`.
+- **Done by:** Antigravity (Gemini 4 Carbon)
+- **Changes:**
+  - Backend `dev_01`: `src/routes/orders.ts` (`GET /api/orders` accepts `sort=orderDate` to sort by `[{ orderDate: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }]` before `skip`/`take`, keeping `[{ createdAt: 'desc' }, { id: 'desc' }]` when `sort` is omitted), `test/orders.test.ts` (added multi-page test for backdated orders, same-date `createdAt`/`id` tie-breaking, search parity, and default sort preservation), `docs/BACKEND_REFERENCE.md`.
+  - Frontend `dev_01`: `services/api.ts` (`sort?: 'orderDate'` in `ordersApi.list`), `app/(app)/orders/index.tsx` (passes `sort: 'orderDate'`; `EstimateFormSheet` and `InvoiceFormSheet` unchanged).
+  - Shared docs mirrored: `docs/shared/FEATURES.md`, `docs/shared/CODE_MAP.md`, `docs/shared/WORK_LOG.md`.
+- **Database:** none (`orders.order_date` is already `DATE NOT NULL`; no migration or schema change).
+- **Decisions:** Opt-in `sort=orderDate` query parameter on `GET /api/orders` so `EstimateFormSheet` and `InvoiceFormSheet` order pickers retain their existing `createdAt` desc sort; standard Prisma `orderBy` with no raw SQL or index migration per owner approval.
+- **Tested:** Backend API test suite (`npm test`, 91 passed) on throwaway local `embedded-postgres`, backend `npx tsc --noEmit` (0 errors), frontend `npx tsc --noEmit` (85 baseline errors unchanged), and `npm run verify`.
+- **Not tested / risks:** Native Android/iOS device manual scroll check (sorting and paging happen server-side identically for web and native).
+- **Deploy status:** backend pushed to `dev_01` (auto-deploys to dev); frontend ready on `dev_01` after backend deploy completes.
+- **Follow-ups:** Commit/deploy frontend after verifying backend dev deploy.
+
+---
+
 ## 2026-11-15 — Customer-centric invoice grouping and drill-down (Option A)
 
 - **Request:** User wanted to avoid repetitive customer cards for clients with multiple invoices on `/invoices` and requested a production-level design to view by customer and drill into their invoices. User selected Option A (View Mode Switcher: Invoices vs By Customer).
