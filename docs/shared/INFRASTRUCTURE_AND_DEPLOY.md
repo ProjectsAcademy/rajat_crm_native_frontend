@@ -316,7 +316,7 @@ Compatibility API.
 |---|---|---|
 | Provider / Region | OCI Object Storage (`ap-mumbai-1`) | OCI Object Storage (`ap-mumbai-1`) |
 | S3 Compatibility Endpoint (`S3_ENDPOINT`) | `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com` | `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com` |
-| Bucket (`S3_BUCKET_NAME`) | `pk-setu-cdgi-bucket` | `pk-setu-dev-cdgi-bucket` |
+| Bucket (`S3_BUCKET_NAME`) | `rajat-crm-bucket` | `dev-rajat-crm-bucket` |
 | ACL (`S3_ACL`) | `private` | `private` |
 | Bucket auto-init (`S3_SKIP_BUCKET_INIT`) | `true` | `true` |
 
@@ -327,7 +327,7 @@ only in server `.env` files — never commit them to git or paste them into docs
 Target OCI S3-compatible env variables:
 
 ```env
-# Production: pk-setu-cdgi-bucket | Development: pk-setu-dev-cdgi-bucket
+# Production: rajat-crm-bucket | Development: dev-rajat-crm-bucket
 S3_ACCESS_KEY=<pk_setu_oci_access_key>
 S3_SECRET_KEY=<pk_setu_oci_secret_key>
 S3_REGION=ap-mumbai-1
@@ -358,7 +358,7 @@ S3_SKIP_BUCKET_INIT=true
   strips `/${BUCKET}/`. Existing DB rows whose stored `file_url` path starts
   with a legacy MinIO bucket name (e.g. `/rajat-crm-bucket-mini-o/...` or
   `/dev-rajat-crm-bucket-mini-o/...`) will NOT match `/${BUCKET}/` when
-  `BUCKET` is `pk-setu-cdgi-bucket` or `pk-setu-dev-cdgi-bucket`; account for
+  `BUCKET` is `rajat-crm-bucket` or `dev-rajat-crm-bucket`; account for
   that if migrating old objects/URLs.
 
 ## 6. Incident history — read before "fixing" something that looks wrong

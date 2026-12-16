@@ -94,7 +94,7 @@ anything older than a few weeks.
    2026-12-16):** Storage moved off self-hosted MinIO to OCI Object Storage
    (`ap-mumbai-1`, endpoint
    `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com`, prod
-   bucket `pk-setu-cdgi-bucket`, dev bucket `pk-setu-dev-cdgi-bucket`, private
+   bucket `rajat-crm-bucket`, dev bucket `dev-rajat-crm-bucket`, private
    ACL; see INFRASTRUCTURE_AND_DEPLOY.md §5). Still to check/align in code &
    server `.env`s: `src/lib/minio.ts` and `.env.example` currently read
    `MINIO_*` env vars (bare hostname, no explicit `region` / `S3_*` names),
