@@ -26,7 +26,7 @@ crmNative/                         <- you are here (not a git repo)
 | # | Repository | What it is | Branches |
 |---|---|---|---|
 | 1 | `rajat_crm_native_frontend` | The CRM app for Rajat Electricals: Expo SDK 54, React Native, Expo Router, TypeScript | `dev_01` (development), `main` (production) |
-| 2 | `rajat_crm_node_backend` | The API the app calls: Node.js 22, Express, TypeScript, Prisma, Supabase PostgreSQL, MinIO | `dev_01` (development), `main` (production) |
+| 2 | `rajat_crm_node_backend` | The API the app calls: Node.js 22, Express, TypeScript, Prisma, Supabase PostgreSQL, OCI Object Storage (S3-compatible) | `dev_01` (development), `main` (production) |
 
 ## Start here
 

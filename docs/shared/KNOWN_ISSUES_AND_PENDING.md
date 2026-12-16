@@ -90,6 +90,18 @@ anything older than a few weeks.
 7. **Not tested on physical devices**: the customer ledger (2026-10-04) and
    vendor work (2026-10-22) were tested on web (desktop and 390 px width)
    with synthetic data only.
+8. **Object storage migrated to Oracle Cloud (OCI) buckets (status as of
+   2026-12-16):** Storage moved off self-hosted MinIO to OCI Object Storage
+   (`ap-mumbai-1`, endpoint
+   `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com`, prod
+   bucket `pk-setu-cdgi-bucket`, dev bucket `pk-setu-dev-cdgi-bucket`, private
+   ACL; see INFRASTRUCTURE_AND_DEPLOY.md §5). Still to check/align in code &
+   server `.env`s: `src/lib/minio.ts` and `.env.example` currently read
+   `MINIO_*` env vars (bare hostname, no explicit `region` / `S3_*` names),
+   whereas the OCI migration config uses `S3_ACCESS_KEY`, `S3_SECRET_KEY`,
+   `S3_REGION`, `S3_BUCKET_NAME`, `S3_ENDPOINT`, `S3_ACL=private`,
+   `S3_SKIP_BUCKET_INIT=true`; also verify `fileUrlToKey()` bucket-prefix
+   stripping if old DB rows still reference legacy MinIO bucket names.
 
 ## B. Tech debt and real bugs (not fixed yet)
 

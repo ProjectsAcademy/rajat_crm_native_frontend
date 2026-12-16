@@ -14,7 +14,7 @@
         prod: crm-backend      (port 3000, branch main)
         |  Express app (rajat_crm_node_backend)
         |-- Prisma (ONE shared client) --> Supabase PostgreSQL (session/transaction pooler)
-        |-- MinIO S3 client -----------> object storage (attachments, images)
+        |-- S3-compatible client --------> OCI Object Storage (attachments, images)
         |-- Playwright (Chromium) -----> server-side invoice / statement PDFs (WhatsApp only)
         '-- fetch --------------------> Meta WhatsApp Cloud API (optional)
 
@@ -139,7 +139,7 @@ calendar dates are `@db.Date`.
 | Customer ledger | `CustomerReceipt` (lump-sum payment), `CustomerLedgerEntry` (discount / write-off / charge / refund) |
 | Purchases & tax | `Purchase` → `PurchaseItem` (adds stock), `GstRecord` |
 | HR & payroll | `EmployeeAttendance`, `SalaryComponent`, `SalaryPayment`, `SalaryIncentive`, `EpfEsic` |
-| Media | `TenderMedia`, `InvoiceMedia`, `InventoryMedia`, `OrderMedia` (files live in MinIO) |
+| Media | `TenderMedia`, `InvoiceMedia`, `InventoryMedia`, `OrderMedia` (files live in S3-compatible OCI Object Storage; code helpers still named `minio.ts`) |
 | WhatsApp | `WhatsappMessage` (log of every message in/out), `PaymentReminder` (automatic reminder setting per customer) |
 
 Key relations:
@@ -191,7 +191,8 @@ Customer ledger balance =
 ## Files, PDFs and messages
 
 - **Attachments**: `POST /api/media/upload` (multipart) → images compressed
-  with `sharp` (max 1920 px, JPEG 80) → stored in MinIO under
+  with `sharp` (max 1920 px, JPEG 80) → stored in S3-compatible object storage
+  (OCI Object Storage; `src/lib/minio.ts`) under
   `<folder>/<document number>/<timestamp>-<name>` → row in the `*_media`
   table. Viewing uses presigned URLs (`GET /api/media/presign/...`). The
   frontend uploads with raw `XMLHttpRequest`, never axios (axios' JSON header

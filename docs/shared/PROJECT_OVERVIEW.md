@@ -24,7 +24,7 @@ the financial year is April to March.
 
 | Repo | Stack | Purpose |
 |---|---|---|
-| `rajat_crm_node_backend` | Node.js 22, Express, TypeScript, Prisma ORM, PostgreSQL (Supabase), MinIO (S3) | REST API at `/api/*`, business logic, database, file storage, PDFs, deploy workflow |
+| `rajat_crm_node_backend` | Node.js 22, Express, TypeScript, Prisma ORM, PostgreSQL (Supabase), OCI Object Storage (S3-compatible) | REST API at `/api/*`, business logic, database, file storage, PDFs, deploy workflow |
 | `rajat_crm_native_frontend` | Expo SDK 54, React Native 0.81, Expo Router, TypeScript, Zustand, Axios | One codebase that ships as an Android app (APK), an iOS build, and a web app |
 
 Both live in the GitHub organisation `ProjectsAcademy` and use the same two

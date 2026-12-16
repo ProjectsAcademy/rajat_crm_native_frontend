@@ -22,7 +22,7 @@ server and in GitHub environment secrets.
 | Production | `/home/ubuntu/user/rajatCrmNative/backend` | `main` | `crm-backend` | 3000 | `prod-api.urjaradiant.com` |
 | Development | `/home/ubuntu/user/rajatCrmNative/devBackend` | `dev_01` | `dev-crm-backend` | 3001 | `dev-api.urjaradiant.com` |
 
-Each folder has its own `.env` (database URLs, JWT secret, MinIO, RBAC flags,
+Each folder has its own `.env` (database URLs, JWT secret, object storage, RBAC flags,
 WhatsApp) — not in git.
 
 ### nginx and Cloudflare
@@ -303,7 +303,65 @@ account's `crm-mobile` project. More: `rajat_crm_native_frontend/APK_BUILDS.md`.
   schema: `npx prisma migrate resolve --applied <migration_name>` (done once
   for `20260821000001_baseline_purchase_item_description_unit` on production).
 
-## 5. Incident history — read before "fixing" something that looks wrong
+## 5. Object storage (Oracle Cloud Infrastructure — S3 compatible)
+
+As of **2026-12-16**, attachment/media object storage has migrated off
+self-hosted MinIO (`s3-minio.btechwalleh.com`, later briefly `s3.parikshasetu.in`)
+to **Oracle Cloud Infrastructure (OCI) Object Storage** via its S3
+Compatibility API.
+
+### Environments & buckets (non-secret values)
+
+| Setting | Production | Development |
+|---|---|---|
+| Provider / Region | OCI Object Storage (`ap-mumbai-1`) | OCI Object Storage (`ap-mumbai-1`) |
+| S3 Compatibility Endpoint (`S3_ENDPOINT`) | `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com` | `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com` |
+| Bucket (`S3_BUCKET_NAME`) | `pk-setu-cdgi-bucket` | `pk-setu-dev-cdgi-bucket` |
+| ACL (`S3_ACL`) | `private` | `private` |
+| Bucket auto-init (`S3_SKIP_BUCKET_INIT`) | `true` | `true` |
+
+Credentials (`S3_ACCESS_KEY=<pk_setu_oci_access_key>`,
+`S3_SECRET_KEY=<pk_setu_oci_secret_key>`) are OCI Customer Secret Keys and live
+only in server `.env` files — never commit them to git or paste them into docs.
+
+Target OCI S3-compatible env variables:
+
+```env
+# Production: pk-setu-cdgi-bucket | Development: pk-setu-dev-cdgi-bucket
+S3_ACCESS_KEY=<pk_setu_oci_access_key>
+S3_SECRET_KEY=<pk_setu_oci_secret_key>
+S3_REGION=ap-mumbai-1
+S3_BUCKET_NAME=<bucket-name>
+S3_ENDPOINT=https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com
+S3_ACL=private
+S3_SKIP_BUCKET_INIT=true
+```
+
+### Important notes for future agents (as of 2026-12-16)
+
+- **No Cloudflare hotlink proxy on storage:** Because storage moved directly
+  to Oracle Cloud (`*.compat.objectstorage.ap-mumbai-1.oraclecloud.com`) and no
+  longer sits behind `s3.parikshasetu.in` on Cloudflare, the temporary
+  Cloudflare `http_config_settings` rule on `parikshasetu.in` disabling hotlink
+  protection for `s3.parikshasetu.in` was rolled back on 2026-12-16.
+- **Current backend code (`src/lib/minio.ts`) vs `S3_*` env schema:** As of
+  2026-12-16, `rajat_crm_node_backend/src/lib/minio.ts` still uses the `minio`
+  npm SDK and reads `MINIO_*` variables (`MINIO_ENDPOINT`, `MINIO_PORT`,
+  `MINIO_USE_SSL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`,
+  `MINIO_*_FOLDER`) rather than `S3_*` / `S3_REGION` / `S3_ACL`. Note that the
+  `minio` SDK expects `MINIO_ENDPOINT` as a bare hostname without `https://`
+  (i.e. `bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com` with
+  `MINIO_PORT=443`, `MINIO_USE_SSL=true`). See `KNOWN_ISSUES_AND_PENDING.md` A.8
+  before updating code or server `.env` files.
+- **Legacy `file_url` rows when changing bucket names:** `fileUrlToKey()` in
+  `src/lib/minio.ts` parses only `url.pathname` (ignoring the hostname) and
+  strips `/${BUCKET}/`. Existing DB rows whose stored `file_url` path starts
+  with a legacy MinIO bucket name (e.g. `/rajat-crm-bucket-mini-o/...` or
+  `/dev-rajat-crm-bucket-mini-o/...`) will NOT match `/${BUCKET}/` when
+  `BUCKET` is `pk-setu-cdgi-bucket` or `pk-setu-dev-cdgi-bucket`; account for
+  that if migrating old objects/URLs.
+
+## 6. Incident history — read before "fixing" something that looks wrong
 
 - **2026-09-16 — connection pool exhaustion, dev and prod down.** Every route
   file created its own `PrismaClient` (about 22 pools) against the 15-slot
@@ -323,8 +381,16 @@ account's `crm-mobile` project. More: `rajat_crm_native_frontend/APK_BUILDS.md`.
 - **First auto-deploy failed** with `npm: command not found` — nvm not loaded
   in non-interactive SSH (see section 1).
 - **P3018 on production** — see section 4.
+- **2026-12-16 — MinIO domain change → Cloudflare hotlink 403 → OCI migration.**
+  Moving MinIO from `s3-minio.btechwalleh.com` to `s3.parikshasetu.in` failed in
+  browser `<img>` loads (`403 text/html` / `ERR_BLOCKED_BY_ORB`) because
+  zone-wide Cloudflare Hotlink Protection on `parikshasetu.in` rejected
+  cross-site `Referer` requests from `dev-crm.urjaradiant.com`. A temporary
+  Cloudflare rule disabled hotlink protection for `s3.parikshasetu.in`; once
+  storage moved to Oracle Cloud Object Storage (section 5), that Cloudflare
+  rule was rolled back cleanly on 2026-12-16.
 
-## 6. Quick reference (on the server)
+## 7. Quick reference (on the server)
 
 ```bash
 pm2 list                         # what is running, restarts, uptime

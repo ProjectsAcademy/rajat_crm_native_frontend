@@ -6,6 +6,23 @@ history and are short; later entries were written at the time.
 
 ---
 
+## 2026-12-16 — Object storage migrated to Oracle Cloud buckets & Cloudflare rule rolled back
+
+- **Request:** Roll back the temporary Cloudflare configuration rule created during the earlier MinIO (`s3.parikshasetu.in`) migration without disturbing pre-existing Cloudflare settings, and update project documentation so newer agents know object storage has moved to Oracle Cloud Infrastructure (OCI) buckets.
+- **Done by:** Antigravity
+- **Changes:**
+  - Cloudflare (`parikshasetu.in` zone `97093135c269a8db6d10c4e421d49477`): deleted the `http_config_settings` entrypoint ruleset `f58c28eb6dc744bbbb058a3b9b26ae30` containing rule `3e300b42e1794036ae61e0b5c62bf873` (`Disable Hotlink Protection for MinIO S3 endpoint (s3.parikshasetu.in)`), leaving zone `hotlink_protection: "on"`, DNS records, and all prior rulesets intact.
+  - Backend `dev_01`: updated `docs/BACKEND_REFERENCE.md`, `AGENTS.md`, and shared docs.
+  - Shared docs mirrored (`rajat_crm_node_backend/docs/shared/` & `rajat_crm_native_frontend/docs/shared/`): `INFRASTRUCTURE_AND_DEPLOY.md` (§5 OCI Object Storage config, §6 incident/migration note), `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `KNOWN_ISSUES_AND_PENDING.md` (A.8), `WORKSPACE_GUIDE.md`, and `WORK_LOG.md`.
+- **Database:** none.
+- **Decisions:** Documented both the OCI S3-compatible bucket config (`ap-mumbai-1`, endpoint `https://bmecmr683ldg.compat.objectstorage.ap-mumbai-1.oraclecloud.com`, prod `pk-setu-cdgi-bucket`, dev `pk-setu-dev-cdgi-bucket`, `S3_ACL=private`, `S3_SKIP_BUCKET_INIT=true`, with keys omitted per security rules) and the fact that `src/lib/minio.ts` still reads `MINIO_*` variables as of 2026-12-16 until code/`.env` alignment is done.
+- **Tested:** Verified via Cloudflare API that ruleset `f58c28eb6dc744bbbb058a3b9b26ae30` was removed while prior rulesets (`947904e5...`, `42f52e8f...`, managed rulesets) and zone `hotlink_protection` (`on`, `2026-05-13`) stayed unchanged; verified `docs/shared/` parity across both repos and ran `npm run verify`.
+- **Not tested / risks:** Backend code/server `.env` alignment with the new `S3_*` variables and live upload/presign testing against the OCI buckets (`pk-setu-dev-cdgi-bucket` / `pk-setu-cdgi-bucket`) were not part of this request.
+- **Deploy status:** Docs only (no runtime/code change deployed).
+- **Follow-ups:** Align `src/lib/minio.ts`, `.env.example`, and server `.env` files with the OCI bucket credentials/region/env names (see `KNOWN_ISSUES_AND_PENDING.md` A.8).
+
+---
+
 ## 2026-12-15 — Orders screen sorted by displayed order date
 
 - **Request:** Orders on `Home > Finance > Orders` jumped around by date (both in search results and in the full list) because backdated orders were sorted by `createdAt` rather than the displayed `orderDate`. Sort newest first by `orderDate`, breaking ties by `createdAt` desc then `id` desc before pagination, without changing other screens/pickers that share `GET /api/orders`.
